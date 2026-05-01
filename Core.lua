@@ -2327,8 +2327,8 @@ function addonTable.ApplyToSearchResult(searchResultID)
     local tank = role == "TANK"
     local healer = role == "HEALER"
     local damage = not tank and not healer
-
-    local success = pcall(C_LFGList.ApplyToGroup, searchResultID, tank, healer, damage)
+    local note = addonTable.GetNoteToGroup and addonTable.GetNoteToGroup()
+    local success = pcall(C_LFGList.ApplyToGroup, searchResultID, tank, healer, damage, note)
     if success then
         addonTable.SearchApplications[searchResultID] = "applied"
         for _, result in ipairs(addonTable.SearchResults or {}) do

@@ -503,8 +503,8 @@ local function ApplyQuickSignupDirect(searchResultID)
         healer = availableRoles.HEALER == true and defaults.HEALER == true
         damage = availableRoles.DAMAGER == true and defaults.DAMAGER == true
     end
-
-    local ok = pcall(C_LFGList.ApplyToGroup, searchResultID, tank, healer, damage)
+    local note = addonTable.GetNoteToGroup and addonTable.GetNoteToGroup()
+    local ok = pcall(C_LFGList.ApplyToGroup, searchResultID, tank, healer, damage, note)
     if not ok then
         return false
     end

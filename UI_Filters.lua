@@ -41,12 +41,14 @@ local browserRegionToggleLabel
 local regionFilterButtons = {}
 local regionFilterLabels = {}
 local browserRegionFilterLabel
+local browserRegionTextBox
+local browserRegionTextBoxLabel
 local optionsStyleButton
 local optionsStyleList
 local optionsThemeButton
 local optionsThemeList
 local optionsThemeColorButton
-local categoryDropdownButton
+local categoryDropdownButtonC_LFGList
 local categoryDropdownList
 local ResetSharedRegionFilters
 
@@ -3348,6 +3350,8 @@ function addonTable.UpdateBrowserFilterPanel()
         if browserRegionFilterLabel then browserRegionFilterLabel:Hide() end
         for _, box in pairs(regionFilterButtons) do box:Hide() end
         for _, label in pairs(regionFilterLabels) do label:Hide() end
+        if browserRegionTextBoxLabel then browserRegionTextBoxLabel:Hide() end
+        if browserRegionTextBox then browserRegionTextBox:Hide() end
 
         -- ── 1. Difficulty dropdown (full width) ──────────────────────────────
         if showDifficulty then
@@ -3709,6 +3713,19 @@ function addonTable.UpdateBrowserFilterPanel()
                     end
                 end
                 y = startY - (math.ceil(#regionOrder / 3) * 20) - 4
+
+                if browserRegionTextBoxLabel then
+                    browserRegionTextBoxLabel:ClearAllPoints()
+                    browserRegionTextBoxLabel:SetPoint("TOPLEFT", browserContent, "TOPLEFT", 0, y - 6)
+                    browserRegionTextBoxLabel:Show()
+                    y = y - 16
+                end
+                if browserRegionTextBox then
+                    browserRegionTextBox:ClearAllPoints()
+                    browserRegionTextBox:SetPoint("TOPLEFT", browserContent, "TOPLEFT", 0, y - 4)
+                    browserRegionTextBox:Show()
+                    y = y - 28
+                end
             end
         end
 
@@ -4360,6 +4377,32 @@ do
         CreateRegionFilterOption(browserContent, regionCode, xOffset, yOffset)
     end
 end
+
+browserRegionTextBoxLabel = browserContent:CreateFontString(nil, "OVERLAY", "SorterClassic_FontRegular")
+browserRegionTextBoxLabel:SetText("Note to Group")
+browserRegionTextBoxLabel:Hide()
+
+browserRegionTextBox = CreateFrame("EditBox", nil, browserContent, "BackdropTemplate")
+browserRegionTextBox:SetSize(198, 20)
+browserRegionTextBox:SetAutoFocus(false)
+browserRegionTextBox:SetFontObject("SorterClassic_FontRegular")
+browserRegionTextBox:SetJustifyH("LEFT")
+browserRegionTextBox:SetBackdrop({bgFile = addonTable.FLAT_TEX, edgeFile = addonTable.FLAT_TEX, edgeSize = 1})
+browserRegionTextBox:SetBackdropColor(unpack(addonTable.OAK_COLOR_BG))
+browserRegionTextBox:SetBackdropBorderColor(unpack(addonTable.OAK_COLOR_BORDER))
+browserRegionTextBox:SetTextInsets(4, 4, 2, 2)
+browserRegionTextBox:Hide()
+
+function addonTable.GetNoteToGroup()
+    if browserRegionTextBox then
+        local text = browserRegionTextBox:GetText()
+        if text and text ~= "" then
+            return text
+        end
+    end
+    return nil
+end
+
 local optionsFontLabel = optionsPanel:CreateFontString(nil, "OVERLAY", "SorterClassic_FontRegular")
 optionsFontLabel:SetPoint("TOPLEFT", optionsPanel, "TOPLEFT", 15, -470)
 optionsFontLabel:SetText(L["Addon Font"])
