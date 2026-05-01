@@ -3714,17 +3714,22 @@ function addonTable.UpdateBrowserFilterPanel()
                 end
                 y = startY - (math.ceil(#regionOrder / 3) * 20) - 4
 
-                if browserRegionTextBoxLabel then
-                    browserRegionTextBoxLabel:ClearAllPoints()
-                    browserRegionTextBoxLabel:SetPoint("TOPLEFT", browserContent, "TOPLEFT", 0, y - 6)
-                    browserRegionTextBoxLabel:Show()
-                    y = y - 16
-                end
-                if browserRegionTextBox then
-                    browserRegionTextBox:ClearAllPoints()
-                    browserRegionTextBox:SetPoint("TOPLEFT", browserContent, "TOPLEFT", 0, y - 4)
-                    browserRegionTextBox:Show()
-                    y = y - 28
+                if OakLFGSorterDB.showNoteToGroup == true then
+                    if browserRegionTextBoxLabel then
+                        browserRegionTextBoxLabel:ClearAllPoints()
+                        browserRegionTextBoxLabel:SetPoint("TOPLEFT", browserContent, "TOPLEFT", 0, y - 6)
+                        browserRegionTextBoxLabel:Show()
+                        y = y - 16
+                    end
+                    if browserRegionTextBox then
+                        browserRegionTextBox:ClearAllPoints()
+                        browserRegionTextBox:SetPoint("TOPLEFT", browserContent, "TOPLEFT", 0, y - 4)
+                        browserRegionTextBox:Show()
+                        y = y - 28
+                    end
+                else
+                    if browserRegionTextBoxLabel then browserRegionTextBoxLabel:Hide() end
+                    if browserRegionTextBox then browserRegionTextBox:Hide() end
                 end
             end
         end
@@ -3989,6 +3994,14 @@ optionsKeepGoneBox:SetPoint("TOPLEFT", optionsPanel, "TOPLEFT", 15, -152)
 local optionsKeepGoneLabel = optionsPanel:CreateFontString(nil, "OVERLAY", "SorterClassic_FontRegular")
 optionsKeepGoneLabel:SetPoint("LEFT", optionsKeepGoneBox, "RIGHT", 8, 0)
 optionsKeepGoneLabel:SetText("Keep Gone")
+
+local optionsNoteToGroupBox = CreateFrame("Button", nil, optionsPanel, "BackdropTemplate")
+optionsNoteToGroupBox:SetSize(16, 16)
+optionsNoteToGroupBox:SetBackdrop({bgFile = addonTable.FLAT_TEX, edgeFile = addonTable.FLAT_TEX, edgeSize = 1})
+optionsNoteToGroupBox:SetPoint("TOPLEFT", optionsPanel, "TOPLEFT", 15, -174)
+local optionsNoteToGroupLabel = optionsPanel:CreateFontString(nil, "OVERLAY", "SorterClassic_FontRegular")
+optionsNoteToGroupLabel:SetPoint("LEFT", optionsNoteToGroupBox, "RIGHT", 8, 0)
+optionsNoteToGroupLabel:SetText("Note to Group")
 
 local optionsThemeModeLabel = optionsPanel:CreateFontString(nil, "OVERLAY", "SorterClassic_FontRegular")
 optionsThemeModeLabel:SetPoint("TOPLEFT", optionsPanel, "TOPLEFT", 15, -176)
@@ -4332,6 +4345,23 @@ optionsKeepGoneBox:SetScript("OnLeave", function()
     GameTooltip:Hide()
 end)
 
+optionsNoteToGroupBox:SetScript("OnClick", function()
+    OakLFGSorterDB.showNoteToGroup = not (OakLFGSorterDB.showNoteToGroup == true)
+    if addonTable.UpdateBrowserFilterPanel then addonTable.UpdateBrowserFilterPanel() end
+    if addonTable.RefreshOptionsPanel then addonTable.RefreshOptionsPanel() end
+end)
+optionsNoteToGroupBox:SetScript("OnEnter", function(self)
+    ApplyMinimapToggleVisual(self, optionsNoteToGroupLabel, OakLFGSorterDB.showNoteToGroup == true)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:SetText("Note to Group", 1, 1, 1)
+    GameTooltip:AddLine("Show a text box in the Regions filter section to send a note when applying to a group.", 1, 1, 1, true)
+    GameTooltip:Show()
+end)
+optionsNoteToGroupBox:SetScript("OnLeave", function()
+    ApplyMinimapToggleVisual(optionsNoteToGroupBox, optionsNoteToGroupLabel, OakLFGSorterDB.showNoteToGroup == true)
+    GameTooltip:Hide()
+end)
+
 browserRegionFilterLabel = browserContent:CreateFontString(nil, "OVERLAY", "SorterClassic_FontRegular")
 browserRegionFilterLabel:SetText("Regions")
 
@@ -4575,7 +4605,7 @@ function addonTable.UpdateOptionsRegionLayout()
         end
     end
 
-    local y = -176
+    local y = -198
     SetTopLeft(optionsThemeModeLabel, 15, y)
     SetTopLeft(optionsThemeModeButton, 15, y - 18)
     y = y - 44
@@ -4685,6 +4715,7 @@ local function RefreshOptionsPanel()
     ApplySpecToggleVisual(optionsSpecBox, optionsSpecLabel, OakLFGSorterDB.showSpecIcons == true)
     ApplyMinimapToggleVisual(optionsMinimapBox, optionsMinimapLabel, not (OakLFGSorterDB and OakLFGSorterDB.hideMinimapButton == true))
     ApplyMinimapToggleVisual(optionsPartyKeysBox, optionsPartyKeysLabel, OakLFGSorterDB.showPartyKeys == true)
+    ApplyMinimapToggleVisual(optionsNoteToGroupBox, optionsNoteToGroupLabel, OakLFGSorterDB.showNoteToGroup == true)
     do
         local filters = BrowserFilterState()
         ApplyNeutralOptionsToggleVisual(optionsKeepGoneBox, optionsKeepGoneLabel, filters.keepUnavailable == true)
